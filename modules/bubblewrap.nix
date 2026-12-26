@@ -58,6 +58,12 @@ in {
       default = [];
     };
 
+    remountRo = mkOption {
+      description = "Mount points that will be remounted as readonly after other paths were mounted.";
+      type = types.listOf sloth.type;
+      default = [];
+    };
+
     sockets = {
       wayland = mkMountToggle "the active Wayland socket" // { default = false; };
       pipewire = mkMountToggle "the first PipeWire socket" // { default = false; };

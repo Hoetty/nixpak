@@ -36,12 +36,14 @@ let
   bind = bind' "--bind-try";
   bindRo = bind' "--ro-bind-try";
   bindDev = bind' "--dev-bind-try";
+  bindRemountRo = path: ["--remount-ro" (coerceToEnv path)];
   setEnv = key: val: [ "--setenv" key val ];
   mountTmpfs = path: [ "--tmpfs" path ];
 
   bindPaths = map bind config.bubblewrap.bind.rw;
   bindRoPaths = map bindRo config.bubblewrap.bind.ro;
   bindDevPaths = map bindDev config.bubblewrap.bind.dev;
+  bindRemountRoPaths = map bindRemountRo config.bubblewrap.remountRo;
   envVars = mapAttrsToList setEnv config.bubblewrap.env;
   tmpfs = map mountTmpfs config.bubblewrap.tmpfs;
 
@@ -95,6 +97,8 @@ let
   dbusProxyArgs = [ (env "DBUS_SESSION_BUS_ADDRESS") dbusOutsidePath ] ++ config.dbus.args ++ [ "--filter" ];
   systemDbusProxyArgs = [ (envOr "DBUS_SYSTEM_BUS_ADDRESS" "unix:path=/run/dbus/system_bus_socket") systemDbusOutsidePath ] ++ config.dbus.system.args ++ [ "--filter" ];
 
+  bwrapRemountRoJson = pkgs.writeText "bwrap-remount-ro.json" (builtins.toJSON (flatten bindRemountRoPaths));
+
   bwrapArgsJson = pkgs.writeText "bwrap-args.json" (builtins.toJSON bwrapArgs);
 
   dbusProxyArgsJson = pkgs.writeText "xdg-dbus-proxy-args.json" (builtins.toJSON dbusProxyArgs);
@@ -116,6 +120,7 @@ let
       exe = "${config.bubblewrap.package}/bin/bwrap";
       args = bwrapArgsJson;
     };
+    bwrapRemountRo = bwrapRemountRoJson;
     flatpak = {
       metadataTemplate = config.flatpak.infoFile;
     };

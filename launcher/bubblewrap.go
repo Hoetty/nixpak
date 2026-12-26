@@ -36,6 +36,7 @@ func StartBwrap(conf Config, flatpakMetadata FlatpakMetadata, waylandProxy Wayla
 		bwrapArgs = append(bwrapArgs, "--bind", waylandProxy.SocketPath, waylandProxySocketPathInner)
 		bwrapArgs = append(bwrapArgs, "--setenv", "WAYLAND_DISPLAY", "nixpak-wayland")
 	}
+	bwrapArgs = append(bwrapArgs, conf.BwrapRemountRo...)
 	bwrapArgs = append(bwrapArgs, "--")
 	bwrapArgs = append(bwrapArgs, conf.AppExe)
 	bwrapArgs = append(bwrapArgs, conf.AppArgs...)

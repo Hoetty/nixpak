@@ -27,6 +27,7 @@ type Config struct {
 	AppExe          string
 	AppArgs         []string
 	StorePaths      []string           `json:"storePaths"`
+	BwrapRemountRo  SlothList          `json:"bwrapRemountRo"`
 	Bwrap           ToolConfig         `json:"bwrap"`
 	Flatpak         FlatpakConfig      `json:"flatpak"`
 	DbusProxy       OptionalToolConfig `json:"dbusProxy"`
